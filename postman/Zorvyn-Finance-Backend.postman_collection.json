@@ -1,0 +1,100 @@
+{
+  "info": {
+    "name": "Zorvyn Finance Backend",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "GET /health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] }
+      },
+      "event": [{"listen":"test","script":{"exec":["pm.test('Health 200', function(){pm.response.to.have.status(200);});"]}}]
+    },
+    {
+      "name": "POST /users",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key":"Content-Type","value":"application/json"},
+          {"key":"X-User-Id","value":"{{adminId}}"},
+          {"key":"X-User-Role","value":"admin"}
+        ],
+        "body": {"mode":"raw","raw":"{\n  \"name\": \"Jane Doe\",\n  \"email\": \"jane.doe@example.com\",\n  \"role\": \"analyst\"\n}"},
+        "url": {"raw":"{{baseUrl}}/users","host":["{{baseUrl}}"],"path":["users"]}
+      },
+      "event": [{"listen":"test","script":{"exec":["pm.test('Create user 201', function(){pm.response.to.have.status(201);});","try{var b=pm.response.json(); if(b.id) pm.environment.set('createdUserId', b.id);}catch(e){}"]}}]
+    },
+    {
+      "name": "GET /users",
+      "request": {
+        "method": "GET",
+        "header": [
+          {"key":"X-User-Id","value":"{{adminId}}"},
+          {"key":"X-User-Role","value":"admin"}
+        ],
+        "url": {"raw":"{{baseUrl}}/users","host":["{{baseUrl}}"],"path":["users"]}
+      },
+      "event": [{"listen":"test","script":{"exec":["pm.test('Get users 200', function(){pm.response.to.have.status(200);});"]}}]
+    },
+    {
+      "name": "POST /records",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key":"Content-Type","value":"application/json"},
+          {"key":"X-User-Id","value":"{{adminId}}"},
+          {"key":"X-User-Role","value":"admin"}
+        ],
+        "body": {"mode":"raw","raw":"{\n  \"amount\": 5000,\n  \"record_type\": \"income\",\n  \"category\": \"consulting\",\n  \"notes\": \"Q1 consulting invoice\",\n  \"record_date\": \"2026-04-01\"\n}"},
+        "url": {"raw":"{{baseUrl}}/records","host":["{{baseUrl}}"],"path":["records"]}
+      },
+      "event": [{"listen":"test","script":{"exec":["pm.test('Create record 201', function(){pm.response.to.have.status(201);});","try{var b=pm.response.json(); if(b.id) pm.environment.set('recordId', b.id);}catch(e){}"]}}]
+    },
+    {
+      "name": "GET /records",
+      "request": {
+        "method": "GET",
+        "header": [
+          {"key":"X-User-Id","value":"{{viewerId}}"},
+          {"key":"X-User-Role","value":"viewer"}
+        ],
+        "url": {"raw":"{{baseUrl}}/records?limit=10&offset=0","host":["{{baseUrl}}"],"path":["records"],"query":[{"key":"limit","value":"10"},{"key":"offset","value":"0"}]}
+      }
+    },
+    {
+      "name": "GET /dashboard/summary",
+      "request": {
+        "method": "GET",
+        "header": [
+          {"key":"X-User-Id","value":"{{adminId}}"},
+          {"key":"X-User-Role","value":"admin"}
+        ],
+        "url": {"raw":"{{baseUrl}}/dashboard/summary","host":["{{baseUrl}}"],"path":["dashboard","summary"]}
+      },
+      "event": [{"listen":"test","script":{"exec":["pm.test('Dashboard 200', function(){pm.response.to.have.status(200);});"]}}]
+    },
+    {
+      "name": "Negative: Viewer create record (403)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key":"X-User-Id","value":"{{viewerId}}"},
+          {"key":"X-User-Role","value":"viewer"},
+          {"key":"Content-Type","value":"application/json"}
+        ],
+        "body": {"mode":"raw","raw":"{\n  \"amount\":100,\n  \"record_type\":\"expense\",\n  \"category\":\"ops\",\n  \"record_date\":\"2026-04-01\",\n  \"notes\": \"test\"\n}"},
+        "url": {"raw":"{{baseUrl}}/records","host":["{{baseUrl}}"],"path":["records"]}
+      },
+      "event": [{"listen":"test","script":{"exec":["pm.test('Viewer forbidden 403', function(){pm.response.to.have.status(403);});"]}}]
+    }
+  ],
+  "variable": [
+    {"key":"baseUrl","value":"http://127.0.0.1:5000"},
+    {"key":"adminId","value":"00000000-0000-0000-0000-000000000001"},
+    {"key":"analystId","value":"00000000-0000-0000-0000-000000000002"},
+    {"key":"viewerId","value":"00000000-0000-0000-0000-000000000003"}
+  ]
+}
